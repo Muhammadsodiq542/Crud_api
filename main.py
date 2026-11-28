@@ -2,8 +2,8 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
-from . import crud, models, schemas
-from .database import engine, get_db
+from app import crud, models, schemas
+from app.database import engine, get_db
 
 models.Base.metadata.create_all(bind=engine)
 
