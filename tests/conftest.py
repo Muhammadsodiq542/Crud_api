@@ -1,29 +1,37 @@
-import os
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
-# MUHIM: app import qilinishidan OLDIN test bazasini o'rnatamiz,
-# shunda testlar hech qachon asosiy (shop_db) bazaga tegmaydi.
-TEST_DATABASE_URL = os.getenv(
-    "TEST_DATABASE_URL",
-    "postgresql+psycopg://postgres:12345678@localhost:5432/shop_test_db",
-)
-os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+from app.database import Base, get_db
+from app.main import app
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+TEST_DATABASE_URL = "postgresql+psycopg://shop_user:parol123@localhost:5432/shop_test_db"
 
-from app.database import Base, engine  # noqa: E402
-from app.main import app  # noqa: E402
+test_engine = create_engine(TEST_DATABASE_URL)
+TestSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
+
+
+def override_get_db():
+    db = TestSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 @pytest.fixture
 def client():
-    Base.metadata.create_all(bind=engine)
+    Base.metadata.create_all(bind=test_engine)
+    app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
-    Base.metadata.drop_all(bind=engine)
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=test_engine)
 
 
 @pytest.fixture
 def olma(client):
     response = client.post("/items/", json={"name": "Olma", "price": 12000})
     return response.json()
+

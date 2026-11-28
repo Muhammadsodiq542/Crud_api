@@ -17,3 +17,4 @@ class ItemResponse(BaseModel):
     price: float
 
     model_config = ConfigDict(from_attributes=True)
+

@@ -10,6 +10,7 @@ def test_mahsulot_yaratish(client):
     assert data["price"] == 12000
     assert "id" in data
 
+
 def test_bosh_royxat(client):
     response = client.get("/items/")
     assert response.status_code == 200
@@ -36,6 +37,7 @@ def test_pagination(client):
     assert len(client.get("/items/?limit=5").json()) == 5
     assert len(client.get("/items/?skip=10").json()) == 5
 
+
 def test_put_toliq_yangilash(client, olma):
     response = client.put(f"/items/{olma['id']}", json={"name": "Nok", "price": 15000})
     assert response.status_code == 200
@@ -54,12 +56,14 @@ def test_put_mavjud_bolmagan(client):
     response = client.put("/items/99999", json={"name": "Nok", "price": 15000})
     assert response.status_code == 404
 
+
 def test_ochirish(client, olma):
     response = client.delete(f"/items/{olma['id']}")
     assert response.status_code == 204
 
     response = client.get(f"/items/{olma['id']}")
     assert response.status_code == 404
+
 
 @pytest.mark.parametrize(
     "yuborilgan",
