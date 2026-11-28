@@ -1,9 +1,7 @@
-from sqlalchemy import create_engine, text
+"""Baza bilan ulanishni tekshirish: python test_db.py"""
+from sqlalchemy import text
 
-DATABASE_URL = "postgresql+psycopg://postgres:12345678@localhost:5432/shop_db"
-
-engine = create_engine(DATABASE_URL)
+from app.database import engine
 
 with engine.connect() as conn:
-    result = conn.execute(text(("SELECT version()")))
-    print(result.scalar())
+    print(conn.execute(text("SELECT version()")).scalar())
